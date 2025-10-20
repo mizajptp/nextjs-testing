@@ -2,9 +2,18 @@ import { ProductsService } from '@/app/services/products-service';
 import { Metadata } from 'next';
 import React from 'react'
 
-export async function generateMetadata(props:any) : Promise<Metadata>{
-        console.log("generateMetaData:",props);
-        const productId = props.params.productId;
+interface Props {
+  params: Promise<{ productId: string }>;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ productId: string }> }){
+        
+    const resolvedParams = await params; // 👈 must await here
+  console.log("generateMetaData:", resolvedParams);
+
+        const productId = parseInt(resolvedParams.productId, 10);
+
+
     var product;
     if(productId) {
         product = await ProductsService.getProductById(productId);
@@ -17,9 +26,11 @@ export async function generateMetadata(props:any) : Promise<Metadata>{
     }
 }
 
-export default async function ProductDetail(props:any) {
-    console.log("Details:",props);
-    const productId = props.params.productId;
+export default async function ProductDetail({ params }: Props) {
+    
+   const resolvedParams = await params; // 👈 must await here too
+  const productId = parseInt(resolvedParams.productId, 10);
+  console.log("Details:", productId);
     var product;
     if(productId) {
         product = await ProductsService.getProductById(productId);
